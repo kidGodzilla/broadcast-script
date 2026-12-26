@@ -14,7 +14,7 @@
 # Override per-host (e.g. for the arm64 image) with:
 #   dokku docker-options:add broadcast build \
 #     '--build-arg BROADCAST_IMAGE=gitea.hostedapp.org/broadcast/broadcast-arm:2.35.0'
-ARG BROADCAST_IMAGE=gitea.hostedapp.org/broadcast/broadcast:2.35.0
+ARG BROADCAST_IMAGE=gitea.hostedapp.org/broadcast/broadcast:3.20.2
 
 # Debian 13 ships Mozilla's April 2025 root list. Take Ubuntu 24.04's current
 # one instead, so outbound TLS (SMTP, webhooks) trusts newer roots (t3418).
