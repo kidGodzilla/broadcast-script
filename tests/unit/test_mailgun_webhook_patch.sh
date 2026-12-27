@@ -4,7 +4,7 @@
 # returns Broadcast's receipt id in event-data.user-variables; the vendor code
 # read only message headers, so every webhook matched no receipt and bounces
 # and complaints were never recorded. These tests apply the real patch to a
-# copy of the vendor file and run it against Mailgun-shaped payloads.
+# stand-in carrying the vendor lookup line and run it against Mailgun-shaped payloads.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
@@ -12,20 +12,20 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 source "$SCRIPT_DIR/../test_framework.sh"
 
 PATCH="$PROJECT_ROOT/patches/mailgun_webhook_user_variables.rb"
-VENDOR="$PROJECT_ROOT/tests/fixtures/vendor/mailgun_webhook.rb"
+STANDIN="$PROJECT_ROOT/tests/fixtures/mailgun_webhook_standin.rb"
 CHECK="$PROJECT_ROOT/tests/fixtures/mailgun_webhook_check.rb"
 EXPECTED=$'[:bounce, :hard]\n[:update, [:complaint]]\n[:spam]\n[:update, [:delivered, :delivered_at]]'
 
-test_unpatched_vendor_records_nothing() {
+test_unpatched_lookup_records_nothing() {
     local out
-    out=$(ruby "$CHECK" "$VENDOR")
-    assert_equals "" "$out" "vendor code drops user-variables events (the bug)"
+    out=$(ruby "$CHECK" "$STANDIN")
+    assert_equals "" "$out" "the vendor lookup drops user-variables events (the bug)"
 }
 
 test_patched_records_bounce_complaint_delivery() {
     local tmp out
     tmp=$(mktemp)
-    cp "$VENDOR" "$tmp"
+    cp "$STANDIN" "$tmp"
     ruby "$PATCH" "$tmp" >/dev/null
     out=$(ruby "$CHECK" "$tmp")
     rm -f "$tmp"
@@ -35,7 +35,7 @@ test_patched_records_bounce_complaint_delivery() {
 test_patch_fails_when_vendor_line_changes() {
     local tmp code
     tmp=$(mktemp)
-    cp "$VENDOR" "$tmp"
+    cp "$STANDIN" "$tmp"
     ruby "$PATCH" "$tmp" >/dev/null
     ruby "$PATCH" "$tmp" >/dev/null 2>&1
     code=$?
@@ -55,7 +55,7 @@ run_mailgun_webhook_patch_tests() {
 
     init_test_framework
 
-    run_test "test_unpatched_vendor_records_nothing" test_unpatched_vendor_records_nothing
+    run_test "test_unpatched_lookup_records_nothing" test_unpatched_lookup_records_nothing
     run_test "test_patched_records_bounce_complaint_delivery" test_patched_records_bounce_complaint_delivery
     run_test "test_patch_fails_when_vendor_line_changes" test_patch_fails_when_vendor_line_changes
     run_test "test_dockerfile_applies_the_patch" test_dockerfile_applies_the_patch

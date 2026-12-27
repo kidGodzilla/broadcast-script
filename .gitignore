@@ -18,6 +18,8 @@ tests/fixtures/*
 !tests/fixtures/seed_data.sql
 !tests/fixtures/descriptor_flood.rb
 !tests/fixtures/recovery_guard_checks.sh
+!tests/fixtures/mailgun_webhook_standin.rb
+!tests/fixtures/mailgun_webhook_check.rb
 tests/.tmp*
 tests/smoke/.smoke-test.env
 tests/smoke/.vagrant-smoke*
