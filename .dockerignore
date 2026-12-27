@@ -1,3 +1,4 @@
-# The Dockerfile only does FROM <image> and COPYs nothing, so the build needs no
-# context. Ignore everything to keep builds fast and avoid shipping repo files.
+# The Dockerfile builds FROM Broadcast's image and COPYs only build-time patches.
+# Ignore everything else to keep builds fast and avoid shipping repo files.
 *
+!patches/

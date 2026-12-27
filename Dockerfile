@@ -30,4 +30,8 @@ COPY --from=cacerts /usr/share/ca-certificates/mozilla/ /usr/share/ca-certificat
 COPY --from=cacerts /etc/ca-certificates.conf /etc/ca-certificates.conf
 RUN update-ca-certificates --fresh \
  && test -e /etc/ssl/certs/SECOM_TLS_RSA_Root_CA_2024.pem
+# Mailgun webhooks carry the receipt id in user-variables, not headers (t10186).
+COPY patches/mailgun_webhook_user_variables.rb /tmp/
+RUN ruby /tmp/mailgun_webhook_user_variables.rb /rails/app/models/concerns/mailgun_webhook.rb \
+ && rm /tmp/mailgun_webhook_user_variables.rb
 USER 1000:1000

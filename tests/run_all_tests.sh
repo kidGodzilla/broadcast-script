@@ -139,6 +139,7 @@ run_unit_tests() {
     run_test_suite "broadcast.sh Routing" "$SCRIPT_DIR/unit/test_broadcast_routing.sh"
     run_test_suite "System Service Scripts" "$SCRIPT_DIR/unit/test_system_services.sh"
     run_test_suite "Docker Reference Consistency" "$SCRIPT_DIR/unit/test_docker_references.sh"
+    run_test_suite "Mailgun Webhook Patch" "$SCRIPT_DIR/unit/test_mailgun_webhook_patch.sh"
 }
 
 # Run integration tests
